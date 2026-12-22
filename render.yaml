@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: chatgpt-video-studio
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: VIDEO_DATA_DIR
+        value: /data

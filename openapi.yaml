@@ -1,0 +1,193 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ChatGPT Video Studio",
+    "version": "1.0.0",
+    "description": "Create a storyboard and render it as a long MP4. No paid AI video API is used. The output is an animated text storyboard, not generated footage."
+  },
+  "servers": [
+    {
+      "url": "https://YOUR-SERVICE.onrender.com"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "checkVideoStudio",
+        "summary": "Check video studio status",
+        "responses": {
+          "200": {
+            "description": "Service is online",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "service": {
+                      "type": "string"
+                    },
+                    "paid_ai_api_required": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/storyboard": {
+      "post": {
+        "operationId": "createStoryboard",
+        "summary": "Create a video storyboard",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Storyboard",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "total_duration_seconds": {
+                      "type": "integer"
+                    },
+                    "scenes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/videos": {
+      "post": {
+        "operationId": "renderLongVideo",
+        "summary": "Render a long MP4 video",
+        "description": "Render a 1 to 10 minute animated text storyboard as MP4. Does not generate AI footage.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MP4 ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "format": {
+                      "type": "string"
+                    },
+                    "resolution": {
+                      "type": "string"
+                    },
+                    "duration_seconds": {
+                      "type": "integer"
+                    },
+                    "download_url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "download_url"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "VideoRequest": {
+        "type": "object",
+        "required": [
+          "topic"
+        ],
+        "properties": {
+          "topic": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 1200,
+            "description": "Video idea"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 1
+          },
+          "scenes": {
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 30,
+            "default": 8
+          },
+          "style": {
+            "type": "string",
+            "default": "سینمایی اکشن"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "فارسی",
+              "English"
+            ],
+            "default": "فارسی"
+          },
+          "quality": {
+            "type": "string",
+            "enum": [
+              "720p",
+              "1080p"
+            ],
+            "default": "720p"
+          }
+        }
+      }
+    }
+  }
+}
